@@ -180,7 +180,7 @@
   <main>
     <!-- PRACTICE MODE -->
     <section id="practiceMode">
-      <div class="hint-box">Chọn đáp án đúng. Kết quả hiện ngay sau khi bạn chọn.</div>
+      <div class="hint-box">Chạm chọn các từ theo đúng thứ tự để tạo thành câu. Kết quả hiện ngay sau khi bạn bấm "Kiểm tra".</div>
       <div id="practiceQuestions"></div>
     </section>
 
@@ -198,50 +198,92 @@
 </div>
 
 <script>
-/* ============ DỮ LIỆU CÂU HỎI — Chủ điểm: 次 (lượng từ chỉ số lần) ============ */
+/* ============ DỮ LIỆU CÂU HỎI — Chủ điểm: 次 (lượng từ chỉ số lần) ============
+   Toàn bộ câu là dạng sắp xếp câu (order). Một số câu có NHIỀU thứ tự đúng
+   (tân ngữ địa danh: 次 trước/sau tân ngữ đều đúng; mức 3: vị trí 了 linh hoạt)
+   nên dùng field `answers` = mảng CÁC mảng đáp án được chấp nhận. */
 const QUESTIONS = [
   // ---- Mức 1 (nội bộ, không hiện trên HTML) ----
-  {level:1, type:'mcq', prompt:'他来___。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Không có tân ngữ nên chỉ cần Số + 次 ngay sau động từ: 他来两次 = Anh ấy đến hai lần.'},
-  {level:1, type:'mcq', prompt:'我看___书。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Tân ngữ là danh từ thường (书) nên 次 đứng trước tân ngữ: 我看两次书 = Tôi đọc sách hai lần.'},
-  {level:1, type:'mcq', prompt:'我问他___。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Tân ngữ là đại từ (他) nên 次 đứng sau tân ngữ: 我问他两次 = Tôi hỏi anh ấy hai lần.'},
   {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['我','去','图书馆','三次'], answer:['我','去','图书馆','三次'],
-   explain:'Tân ngữ là địa danh (图书馆) cũng đứng trước 次, giống đại từ: 我去图书馆三次 = Tôi đi thư viện ba lần.'},
+   tokens:['他','来','两次'],
+   answers:[['他','来','两次']],
+   explain:'Không có tân ngữ: Chủ ngữ + Động từ + Số + 次: 他来两次 = Anh ấy đến hai lần.'},
   {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['她','来','两次'], answer:['她','来','两次'],
-   explain:'Không có tân ngữ: Chủ ngữ + Động từ + Số + 次: 她来两次 = Cô ấy đến hai lần.'},
+   tokens:['我','看','两次','书'],
+   answers:[['我','看','两次','书']],
+   explain:'Tân ngữ là danh từ thường (书), 次 đứng trước tân ngữ: 我看两次书 = Tôi đọc sách hai lần.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','问','他','两次'],
+   answers:[['我','问','他','两次']],
+   explain:'Tân ngữ là đại từ (他), 次 đứng sau tân ngữ (không đảo được): 我问他两次 = Tôi hỏi anh ấy hai lần.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','去','图书馆','三次'],
+   answers:[['我','去','图书馆','三次'],['我','去','三次','图书馆']],
+   explain:'Tân ngữ là địa danh (图书馆): 次 đứng trước hay sau tân ngữ đều đúng: 我去图书馆三次 = 我去三次图书馆 = Tôi đi thư viện ba lần.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['她','来','两次'],
+   answers:[['她','来','两次']],
+   explain:'Không có tân ngữ: 她来两次 = Cô ấy đến hai lần.'},
 
   // ---- Mức 2 (nội bộ, không hiện trên HTML) ----
-  {level:2, type:'mcq', prompt:'妹妹来___。', options:['三次','次三','三次的','三个次'], answer:0,
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['妹妹','来','三次'],
+   answers:[['妹妹','来','三次']],
    explain:'Không có tân ngữ: 妹妹来三次 = Em gái đến ba lần.'},
-  {level:2, type:'mcq', prompt:'弟弟买___苹果。', options:['两次','次两','两次的','两个次'], answer:0,
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['弟弟','买','两次','苹果'],
+   answers:[['弟弟','买','两次','苹果']],
    explain:'Tân ngữ là danh từ thường (苹果), 次 đứng trước tân ngữ: 弟弟买两次苹果 = Em trai mua táo hai lần.'},
-  {level:2, type:'mcq', prompt:'我见她___。', options:['两次','次两','两次的','两个次'], answer:0,
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','见','她','两次'],
+   answers:[['我','见','她','两次']],
    explain:'Tân ngữ là đại từ (她), 次 đứng sau tân ngữ: 我见她两次 = Tôi gặp cô ấy hai lần.'},
   {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['哥哥','去','超市','三次'], answer:['哥哥','去','超市','三次'],
-   explain:'Tân ngữ là địa danh (超市), đứng trước 次: 哥哥去超市三次 = Anh trai đi siêu thị ba lần.'},
+   tokens:['哥哥','去','超市','三次'],
+   answers:[['哥哥','去','超市','三次'],['哥哥','去','三次','超市']],
+   explain:'Tân ngữ là địa danh (超市): 次 đứng trước hay sau tân ngữ đều đúng: 哥哥去超市三次 = 哥哥去三次超市 = Anh trai đi siêu thị ba lần.'},
   {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['朋友','来','两次'], answer:['朋友','来','两次'],
+   tokens:['朋友','来','两次'],
+   answers:[['朋友','来','两次']],
    explain:'Không có tân ngữ: 朋友来两次 = Bạn đến hai lần.'},
 
-  // ---- Mức 3 (nội bộ, không hiện trên HTML) ----
-  {level:3, type:'mcq', prompt:'他咳嗽___了。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Không có tân ngữ, thêm 了 ở cuối câu để nhấn mạnh việc đã xảy ra: 他咳嗽两次了 = Anh ấy đã ho hai lần rồi.'},
-  {level:3, type:'mcq', prompt:'妈妈吃___药了。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Tân ngữ là danh từ thường (药), 次 đứng trước tân ngữ, 了 ở cuối câu: 妈妈吃两次药了 = Mẹ đã uống thuốc hai lần rồi.'},
-  {level:3, type:'mcq', prompt:'医生看他___了。', options:['两次','次两','两次的','两个次'], answer:0,
-   explain:'Tân ngữ là đại từ (他), 次 đứng sau tân ngữ, 了 ở cuối câu: 医生看他两次了 = Bác sĩ đã khám cho anh ấy hai lần rồi.'},
+  // ---- Mức 3 (nội bộ, không hiện trên HTML) — thêm 了, vị trí linh hoạt ----
   {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['我','打','一次','针','了'], answer:['我','打','一次','针','了'],
-   explain:'Tân ngữ là danh từ thường (针), 次 đứng trước tân ngữ, 了 ở cuối câu: 我打一次针了 = Tôi đã tiêm một lần rồi.'},
+   tokens:['他','咳嗽','两次','了'],
+   answers:[['他','咳嗽','两次','了'],['他','咳嗽','了','两次']],
+   explain:'了 có thể đứng ngay sau động từ hoặc cuối câu, cả hai đều đúng: 他咳嗽两次了 = 他咳嗽了两次 = Anh ấy đã ho hai lần rồi.'},
   {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['他','去','医院','两次','了'], answer:['他','去','医院','两次','了'],
-   explain:'Tân ngữ là địa danh (医院), đứng trước 次, 了 ở cuối câu: 他去医院两次了 = Anh ấy đã đi bệnh viện hai lần rồi.'},
+   tokens:['妈妈','吃','两次','药','了'],
+   answers:[['妈妈','吃','两次','药','了'],['妈妈','吃','了','两次','药']],
+   explain:'Tân ngữ thường (药) vẫn cố định trước 次; 了 linh hoạt: 妈妈吃两次药了 = 妈妈吃了两次药 = Mẹ đã uống thuốc hai lần rồi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['医生','看','他','两次','了'],
+   answers:[['医生','看','他','两次','了'],['医生','看','了','他','两次']],
+   explain:'Tân ngữ đại từ (他) vẫn cố định sau 次; 了 linh hoạt: 医生看他两次了 = 医生看了他两次 = Bác sĩ đã khám cho anh ấy hai lần rồi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','打','一次','针','了'],
+   answers:[['我','打','一次','针','了'],['我','打','了','一次','针']],
+   explain:'Tân ngữ thường (针) vẫn cố định trước 次; 了 linh hoạt: 我打一次针了 = 我打了一次针 = Tôi đã tiêm một lần rồi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','去','医院','两次','了'],
+   answers:[
+     ['他','去','医院','两次','了'],
+     ['他','去','两次','医院','了'],
+     ['他','去','了','医院','两次'],
+     ['他','去','了','两次','医院']
+   ],
+   explain:'Tân ngữ địa danh (医院) và vị trí 了 đều linh hoạt nên có 4 cách nói đúng: 他去医院两次了 / 他去两次医院了 / 他去了医院两次 / 他去了两次医院 = Anh ấy đã đi bệnh viện hai lần rồi.'},
 ];
+
+/* Chuẩn hoá & kiểm tra đáp án cho câu dạng order — hỗ trợ nhiều đáp án đúng
+   (tương thích ngược: nếu câu chỉ có field `answer` cũ thì tự bọc thành mảng 1 phần tử). */
+function getAcceptedAnswers(q){ return q.answers || [q.answer]; }
+function isOrderCorrect(placed, q){
+  return getAcceptedAnswers(q).some(a => JSON.stringify(placed) === JSON.stringify(a));
+}
+function formatAcceptedAnswers(q){
+  return getAcceptedAnswers(q).map(a => a.join(' ')).join('  /  ');
+}
 
 let testOrder = [...QUESTIONS];
 let testAnswers = {};
@@ -347,9 +389,9 @@ function buildOrderWidget(q, mode){
     checkBtn.className='btn-primary'; checkBtn.textContent='Kiểm tra';
     checkBtn.onclick=()=>{
       const fb = wrap.querySelector('.feedback');
-      const correct = JSON.stringify(placed)===JSON.stringify(q.answer);
+      const correct = isOrderCorrect(placed, q);
       fb.classList.add('show', correct?'ok':'no');
-      fb.textContent = (correct? '✓ Chính xác! ' : '✗ Chưa đúng, thứ tự đúng là: '+q.answer.join(' ')+'. ') + q.explain;
+      fb.textContent = (correct? '✓ Chính xác! ' : '✗ Chưa đúng, thứ tự đúng là: '+formatAcceptedAnswers(q)+'. ') + q.explain;
     };
     actions.appendChild(checkBtn);
   }
@@ -416,7 +458,7 @@ function submitTest(){
       userText = userAns!==undefined ? q.options[userAns] : '(chưa trả lời)';
     } else if(q.type==='order'){
       const placed = typeof userAns==='function' ? userAns() : [];
-      isCorrect = JSON.stringify(placed)===JSON.stringify(q.answer);
+      isCorrect = isOrderCorrect(placed, q);
       userText = placed.length? placed.join(' ') : '(chưa trả lời)';
     }
     if(isCorrect) correctCount++;
@@ -442,7 +484,7 @@ function submitTest(){
     card.innerHTML = `<span class="q-index">Câu ${idx+1} — chưa đúng</span>
       <div class="q-prompt zh">${r.q.prompt}</div>
       <div class="explain-text">Bạn trả lời: <span class="zh">${r.userText}</span><br>
-      Đáp án đúng: <span class="zh">${r.q.type==='mcq' ? r.q.options[r.q.answer] : r.q.answer.join(' ')}</span><br>
+      Đáp án đúng: <span class="zh">${r.q.type==='mcq' ? r.q.options[r.q.answer] : formatAcceptedAnswers(r.q)}</span><br>
       ${r.q.explain}</div>`;
     resultBox.appendChild(card);
   });
